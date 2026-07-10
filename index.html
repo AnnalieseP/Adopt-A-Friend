@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adopt A Friend 🐾</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --orange: #F69500;
+            --blue: #59A7F6;
+            --green: #AAD816;
+            --bg-soft: #F4F9FF;
+            --text-dark: #A15B00; /* Warm dark orange for readable text */
+            --text-main: #3E2700; /* Deepest warm orange for high-contrast text */
+            --text-muted: #D38206;
+            --border-light: #E2EFFE;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Fredoka', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-soft);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px 10px;
+        }
+
+        /* Responsive Layout Container */
+        .app-window {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 16px 40px rgba(89, 167, 246, 0.12);
+            max-width: 768px;
+            width: 100%;
+            overflow: hidden;
+            border: 5px solid white;
+            display: flex;
+            flex-direction: column;
+            min-height: 85vh;
+            position: relative;
+        }
+
+        /* Navigation Systems */
+        .nav-bar {
+            background: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            gap: 10px;
+            min-width: 120px;
+        }
+        .nav-right { justify-content: flex-end; }
+
+        .nav-btn {
+            background: var(--bg-soft);
+            border: none;
+            color: var(--blue);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-btn:hover {
+            background: var(--blue);
+            color: white;
+        }
+
+        /* Hide Back Button state utility */
+        .nav-btn.hidden {
+            display: none;
+        }
+
+        .nav-brand {
+            color: var(--orange);
+            font-weight: 700;
+            font-size: 1.4rem;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        /* View wrappers */
+        .view-frame {
+            padding: 24px;
+            flex-grow: 1;
+            display: none;
+        }
+
+        .view-frame.active {
+            display: block;
+            animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography elements */
+        h2 { font-size: 1.8rem; color: var(--text-main); margin-bottom: 8px; text-align: center;}
+        .subtitle { color: var(--text-muted); text-align: center; margin-bottom: 25px; font-size: 1.05rem; }
+
+        /* Action Buttons */
+        .btn-prime {
+            background: var(--orange);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(246, 149, 0, 0.25);
+            transition: transform 0.2s, background 0.2s;
+        }
+        .btn-prime:hover { transform: scale(1.02); background: #e08700; }
+
+        .btn-sub {
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(89, 167, 246, 0.25);
+            transition: transform 0.2s;
+        }
+        .btn-sub:hover { transform: scale(1.02); }
+
+        /* Form styling with input fields */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+
+        .field-group {
+            text-align: left;
+        }
+        .field-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+        .field-group select, .field-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-light);
+            border-radius: 14px;
+            font-size: 1rem;
+            background: var(--bg-soft);
+            color: var(--text-main);
+            outline: none;
+            font-weight: 600;
+        }
+        .field-group input:focus {
+            border-color: var(--orange);
+            background: white;
+        }
+
+        /* Selection Panels */
+        .grid-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0 30px 0;
+        }
+        @media (max-width: 560px) { .grid-selector { grid-template-columns: repeat(2, 1fr); } }
+
+        .select-card {
+            background: var(--bg-soft);
+            border: 3px solid transparent;
+            border-radius: 18px;
+            padding: 15px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s;
+            color: var(--text-dark);
+        }
+        .select-card.selected {
+            border-color: var(--blue);
+            background: white;
+            box-shadow: 0 6px 15px rgba(89,167,246,0.15);
+        }
+        .select-card svg { width: 50px; height: 50px; margin-bottom: 8px; }
+
+        /* Browser split engine */
+        .browse-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 680px) { .browse-layout { grid-template-columns: 1fr; } }
+
+        .filter-pane {
+            background: var(--bg-soft);
+            border-radius: 18px;
+            padding: 15px;
+            align-self: start;
+        }
+        .filter-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--blue);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .pet-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        @media (max-width: 480px) { .pet-gallery { grid-template-columns: 1fr; } }
+
+        /* Thumb Cards */
+        .pet-card {
+            background: white;
+            border: 2px solid var(--border-light);
+            border-radius: 18px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            color: var(--text-main);
+        }
+        .pet-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--orange);
+        }
+        .card-art {
+            height: 120px;
+            background: var(--bg-soft);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .card-info { padding: 12px; }
+        .card-name { font-weight: 700; font-size: 1.15rem; }
+        .card-meta { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* Details Banner Layout */
+        .detail-banner {
+            background: var(--blue);
+            height: 220px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        .banner-carousel {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+        }
+        .carousel-art { width: 140px; height: 140px; }
+        
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.8);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--orange);
+        }
+        .c-left { left: 15px; }
+        .c-right { right: 15px; }
+
+        .meta-badges {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: var(--bg-soft);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .badge.orange-b { background: #FFF5E6; color: var(--orange); }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        @media (max-width: 480px) { .info-grid { grid-template-columns: 1fr; } }
+        .info-item {
+            background: var(--bg-soft);
+            padding: 12px;
+            border-radius: 14px;
+        }
+        .info-item strong { display: block; font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Action layout */
+        .action-block {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        /* Assistant Widget - Cleaned up to match Orange design theme */
+        .ai-shell {
+            background: #FFF5E6;
+            border: 3px solid var(--orange);
+            border-radius: 18px;
+            padding: 15px;
+            color: var(--text-main);
+            text-align: left;
+            margin-top: 20px;
+            display: none;
+        }
+        .ai-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .ai-log {
+            height: 120px;
+            overflow-y: auto;
+            background: white;
+            border: 2px solid var(--border-light);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .ai-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .ai-row input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            outline: none;
+        }
+
+        /* Quiz Choices */
+        .quiz-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        .quiz-opt {
+            background: white;
+            border: 3px solid var(--blue);
+            padding: 15px;
+            border-radius: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            color: var(--text-main);
+        }
+        .quiz-opt:hover {
+            border-color: var(--orange);
+            background: var(--bg-soft);
+            transform: translateX(5px);
+        }
+
+        /* POPUP MODAL DIALOGS */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(62, 39, 0, 0.4); /* soft warm tint */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transform: scale(0.9);
+            transition: transform 0.25s ease;
+        }
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-window">
+    <!-- Top Persistent Navigation Controls -->
+    <div class="nav-bar">
+        <div class="nav-left">
+            <button id="globalBackBtn" class="nav-btn hidden" onclick="viewEngine.popView()">← Back</button>
+            <button id="globalHomeBtn" class="nav-btn hidden" onclick="viewEngine.changeView('view-home')">🏠 Home</button>
+        </div>
+        <div class="nav-brand" onclick="viewEngine.changeView('view-home')">Adopt A Friend</div>
+        <div class="nav-right">
+            <div class="nav-btn" style="color: var(--orange); background: none; cursor: default;">📍 <span id="nav-loc-label">Seattle, WA</span></div>
+        </div>
+    </div>
+
+    <!-- VIEW 1: LOCATION & PET TYPE GATEWAY (HOMEPAGE) -->
+    <div id="view-home" class="view-frame active">
+        <h2>Find Your New Best Friend 🌟</h2>
+        <p class="subtitle">Type in your location details below</p>
+        
+        <div class="form-row">
+            <div class="field-group">
+                <label>Type City</label>
+                <input type="text" id="cityInput" value="Seattle" oninput="dataCore.commitLocationChange()">
+            </div>
+            <div class="field-group">
+                <label>Type State Code</label>
+                <input type="text" id="stateInput" value="WA" placeholder="e.g. WA" oninput="dataCore.commitLocationChange()">
+            </div>
+        </div>
+
+        <p class="field-group" style="margin-top:20px;"><label style="text-align:center;">What kind of companion are you looking for?</label></p>
+        <div class="grid-selector" id="petTypeSelector">
+            <div class="select-card selected" data-type="dog">
+                <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#59A7F6" opacity="0.15"/><ellipse cx="50" cy="55" rx="20" ry="18" fill="#F69500"/><circle cx="30" cy="45" r="9" fill="#e08700"/><circle cx="70" cy="45" r="9" fill="#e08700"/><circle cx="42" cy="52" r="3" fill="#3E2700"/><circle cx="58" cy="52" r="3" fill="#3E2700"/><ellipse cx="50" cy="57" rx="4" ry="2.5" fill="#3E2700"/></svg>
+                <div>Dogs</div>
+            </div>
+            <div class="select-card" data-type="cat">
+                <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#F69500" opacity="0.15"/><ellipse cx="50" cy="58" rx="20" ry="16" fill="#59A7F6"/><polygon points="32,45 28,24 48,42" fill="#4792dd"/><polygon points="68,42 72,24 52,45" fill="#4792dd"/><circle cx="40" cy="54" r="3" fill="#3E2700"/><circle cx="60" cy="54" r="3" fill="#3E2700"/><polygon points="50,60 47,57 53,57" fill="#3E2700"/></svg>
+                <div>Cats</div>
+            </div>
+            <div class="select-card" data-type="bird">
+                <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#AAD816" opacity="0.15"/><circle cx="50" cy="50" r="18" fill="#AAD816"/><polygon points="44,48 50,34 56,48" fill="#F69500"/><circle cx="44" cy="44" r="2.5" fill="#3E2700"/><circle cx="56" cy="44" r="2.5" fill="#3E2700"/></svg>
+                <div>Birds</div>
+            </div>
+            <div class="select-card" data-type="other">
+                <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#F69500" opacity="0.15"/><circle cx="50" cy="52" r="16" fill="#BDC3C7"/><circle cx="42" cy="44" r="5" fill="#95A5A6"/><circle cx="58" cy="44" r="5" fill="#95A5A6"/><circle cx="42" cy="44" r="2" fill="#3E2700"/><circle cx="58" cy="44" r="2" fill="#3E2700"/><ellipse cx="50" cy="54" rx="3" ry="2" fill="#E74C3C"/></svg>
+                <div>Others</div>
+            </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px; max-width:320px; margin: 0 auto;">
+            <button class="btn-prime" onclick="viewEngine.launchBrowse()">Browse Companions 🔍</button>
+            <button class="btn-sub" onclick="viewEngine.changeView('view-quiz-1')" style="background-color: var(--green); box-shadow: 0 6px 18px rgba(170,216,22,0.25);">Take Matchmaker Quiz ✨</button>
+        </div>
+    </div>
+
+    <!-- VIEW 2: WORKSPACE FILTER AND EXPLORATION -->
+    <div id="view-browse" class="view-frame">
+        <h2 id="browse-heading" style="text-align:left; font-size:1.5rem; margin-bottom:2px;">Available Friends</h2>
+        <p id="browse-subhead" style="text-align:left; color:var(--text-muted); font-size:0.9rem; margin-bottom:15px;">Active logs</p>
+        
+        <div class="browse-layout">
+            <!-- Left Filters -->
+            <div class="filter-pane">
+                <div class="filter-title">Filters <span style="cursor:pointer; font-size:0.8rem; font-weight:400; color:var(--orange);" onclick="browserEngine.resetFilters()">Clear All</span></div>
+                
+                <div class="field-group" style="margin-bottom:12px;">
+                    <label style="font-size:0.85rem;">Max Size</label>
+                    <select id="filterSize" onchange="browserEngine.applyFilters()">
+                        <option value="all">Any Size</option>
+                        <option value="Small">Small</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Large">Large</option>
+                    </select>
+                </div>
+                <div class="field-group" style="margin-bottom:12px;">
+                    <label style="font-size:0.85rem;">Age Bracket</label>
+                    <select id="filterAge" onchange="browserEngine.applyFilters()">
+                        <option value="all">Any Age</option>
+                        <option value="Baby">Baby</option>
+                        <option value="Young">Young</option>
+                        <option value="Adult">Adult</option>
+                    </select>
+                </div>
+                <div class="field-group" style="margin-bottom:12px;">
+                    <label style="font-size:0.85rem;">Gender</label>
+                    <select id="filterGender" onchange="browserEngine.applyFilters()">
+                        <option value="all">Any</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label style="font-size:0.85rem;">Coat/Color</label>
+                    <select id="filterColor" onchange="browserEngine.applyFilters()">
+                        <option value="all">Any Color</option>
+                        <option value="Golden">Golden</option>
+                        <option value="Black">Black</option>
+                        <option value="White">White</option>
+                        <option value="Calico">Calico</option>
+                        <option value="Yellow">Yellow</option>
+                        <option value="Grey">Grey</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pet-gallery" id="galleryContainer">
+                <!-- Injected cards -->
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 3: GRANULAR PROFILE VIEWER -->
+    <div id="view-profile" class="view-frame">
+        <div class="detail-banner">
+            <button class="carousel-nav c-left" onclick="detailEngine.rotateCarousel(-1)">‹</button>
+            <div class="banner-carousel" id="profileArtContainer">
+                <!-- SVG Injected here -->
+            </div>
+            <button class="carousel-nav c-right" onclick="detailEngine.rotateCarousel(1)">›</button>
+        </div>
+
+        <h2 id="prof-name" style="text-align:left; margin-bottom:2px;">Pet Name</h2>
+        <div class="meta-badges" id="prof-badges" style="justify-content: flex-start;"></div>
+
+        <p id="prof-bio" style="text-align:left; line-height:1.6; color:var(--text-main); margin-bottom:20px;">Bio history text...</p>
+        
+        <hr style="border: 0; border-top: 2px solid var(--border-light);">
+        
+        <div class="info-grid">
+            <div class="info-item"><strong>Adoption Fee</strong><span id="prof-fee">$0</span></div>
+            <div class="info-item"><strong>Location Hub</strong><span id="prof-loc">City</span></div>
+            <div class="info-item"><strong>Fixed / Spayed / Neutered</strong><span id="prof-fixed">Yes</span></div>
+            <div class="info-item"><strong>Temperament Profile</strong><span id="prof-temp">Friendly</span></div>
+            <div class="info-item"><strong>Good With Kids</strong><span id="prof-kids">Yes</span></div>
+            <div class="info-item"><strong>Social with Pets</strong><span id="prof-social">Dogs</span></div>
+        </div>
+
+        <div class="action-block">
+            <button class="btn-prime" onclick="uiModalEngine.openModal()">Meet Me! 🗓️</button>
+            <button class="btn-sub" style="background: var(--orange);" onclick="detailEngine.openAI()">💬 Ask about me</button>
+        </div>
+
+        <!-- In-context AI Dialog Node Box -->
+        <div class="ai-shell" id="aiShellContainer">
+            <div class="ai-head">
+                <h4 style="color:var(--orange); font-size:1.1rem; font-weight:700;">Companion AI Console</h4>
+                <span style="cursor:pointer; font-weight:700; color:var(--text-muted); font-size:0.9rem;" onclick="detailEngine.closeAI()">Close Chat ×</span>
+            </div>
+            <p style="font-size:0.85rem; opacity:0.8; margin-bottom:10px; color:var(--text-dark);">Ask custom questions regarding routines or care adjustments.</p>
+            <div class="ai-log" id="aiConsoleLog"></div>
+            <form class="ai-row" onsubmit="detailEngine.submitAIQuery(event)">
+                <input type="text" id="aiInputField" placeholder="Is this pet fully house-trained?">
+                <button type="submit" class="btn-prime" style="padding:10px 20px; font-size:0.95rem;">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- VIEW 4: QUIZ INTERACTIVE CHANNEL 1 -->
+    <div id="view-quiz-1" class="view-frame">
+        <h2>Matchmaker: Part 1 🧭</h2>
+        <p class="subtitle">What energy dynamic best matches your current lifestyle routine?</p>
+        <div class="quiz-stack">
+            <div class="quiz-opt" onclick="quizEngine.submitAnswer('energy','High','view-quiz-2')">🏃‍♂️ High Energy: I want an active partner for runs, outdoor hikes, and play sessions.</div>
+            <div class="quiz-opt" onclick="quizEngine.submitAnswer('energy','Low','view-quiz-2')">🛋️ Low Energy: I prefer a relaxed, quiet workspace companion who loves naps.</div>
+        </div>
+    </div>
+
+    <!-- VIEW 5: QUIZ INTERACTIVE CHANNEL 2 -->
+    <div id="view-quiz-2" class="view-frame">
+        <h2>Matchmaker: Part 2 🗺️</h2>
+        <p class="subtitle">What scale of environmental footprint fits your home space?</p>
+        <div class="quiz-stack">
+            <div class="quiz-opt" onclick="quizEngine.finishQuiz('size','Large')">🌳 Spacious Setup: Large rooms, yard bounds, or easy park trail access.</div>
+            <div class="quiz-opt" onclick="quizEngine.finishQuiz('size','Small')">🏢 Compact Unit: Living inside a cozy flat or compact environment.</div>
+        </div>
+    </div>
+
+    <!-- EXTERNAL WEBSITE REDIRECT MODAL OVERLAY -->
+    <div class="modal-overlay" id="redirectModal">
+        <div class="modal-box">
+            <h3 style="color: var(--orange); font-size:1.4rem; margin-bottom:10px;">Heading to Shelter Site! 🐾</h3>
+            <p style="color: var(--text-main); font-size:1rem; line-height:1.4;">You are now leaving Adopt A Friend to view the official documentation, application portals, and background forms directly hosted on the shelter's system.</p>
+            <div class="modal-buttons">
+                <button class="btn-prime" style="padding:10px 24px; font-size:1rem;" onclick="uiModalEngine.confirmModal()">Yes, Let's Go!</button>
+                <button class="btn-sub" style="background:#EBF5FF; color:var(--blue); padding:10px 24px; font-size:1rem;" onclick="uiModalEngine.closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* ================= DATA CORE STORAGE PLATFORM ================= */
+    const dataCore = {
+        currentLocation: { state: 'WA', city: 'Seattle' },
+        currentPetType: 'dog',
+        
+        petDatabase: [
+            { id: 1, type: 'dog', name: 'Barnaby', state: 'WA', city: 'Seattle', size: 'Large', age: 'Young', gender: 'Male', color: 'Golden', temperament: 'Playful & Goofy', fee: '$150', fixed: 'Yes', kids: 'Yes, loves kids!', social: 'Good with dogs, no cats', bio: 'Barnaby is a bubbly golden bundle of raw joy. He is completely house-broken but still treats every single piece of flying paper like a game of professional frisbee.', backgrounds: ['#59A7F6','#F69500','#AAD816'] },
+            { id: 2, type: 'dog', name: 'Pip', state: 'WA', city: 'Seattle', size: 'Small', age: 'Baby', gender: 'Female', color: 'Black', temperament: 'Feisty & Smart', fee: '$200', fixed: 'Yes', kids: 'Yes, over 6 years', social: 'Friendly to all pets', bio: 'Pip is an alert, highly independent companion wrapped in sleek black fur. She picks up tricks in under three repetitions.', backgrounds: ['#59A7F6','#e08700'] },
+            { id: 3, type: 'dog', name: 'Luna', state: 'WA', city: 'Tacoma', size: 'Large', age: 'Adult', gender: 'Female', color: 'White', temperament: 'Gentle giant', fee: '$75', fixed: 'Yes', kids: 'Excellent', social: 'Indifferent to other animals', bio: 'Luna wants nothing more than to place her chin over your knee while you work. Extremely low bark response.', backgrounds: ['#AAD816','#59A7F6'] },
+            { id: 4, type: 'cat', name: 'Mochi', state: 'WA', city: 'Seattle', size: 'Small', age: 'Adult', gender: 'Female', color: 'Calico', temperament: 'Serene Zen Master', fee: '$50', fixed: 'Yes', kids: 'Prefers quiet homes', social: 'Best as solo pet', bio: 'Mochi is an elite professional nap technician. She monitors keyboard stroke output patterns from nearby sun patches.', backgrounds: ['#F69500','#59A7F6'] },
+            { id: 5, type: 'bird', name: 'Mango', state: 'CA', city: 'Los Angeles', size: 'Small', age: 'Young', gender: 'Male', color: 'Yellow', temperament: 'Vocal Musician', fee: '$35', fixed: 'No', kids: 'Yes', social: 'Loves other birds', bio: 'Mango mimics kitchen appliance chimes perfectly. Whistles happy morning songs when breakfast preparation begins.', backgrounds: ['#AAD816','#F69500'] },
+            { id: 6, type: 'other', name: 'Bramble', state: 'NY', city: 'New York', size: 'Small', age: 'Young', gender: 'Male', color: 'Grey', temperament: 'Curious Explorer', fee: '$25', fixed: 'Yes', kids: 'Yes', social: 'Good with other rabbits', bio: 'Bramble is a miniature domestic rabbit who views stacked cardboard structures as a direct challenge to his authority.', backgrounds: ['#FFF5E6','#59A7F6'] }
+        ],
+
+        init() {
+            this.commitLocationChange();
+        },
+
+        commitLocationChange() {
+            const cityVal = document.getElementById('cityInput').value.trim();
+            const stateVal = document.getElementById('stateInput').value.trim();
+            
+            this.currentLocation.city = cityVal ? cityVal : 'Anywhere';
+            this.currentLocation.state = stateVal ? stateVal : '';
+            
+            document.getElementById('nav-loc-label').innerText = this.currentLocation.state 
+                ? `${this.currentLocation.city}, ${this.currentLocation.state.toUpperCase()}`
+                : this.currentLocation.city;
+        }
+    };
+
+    /* ================= NAVIGATION ROUTING FRAMEWORK ================= */
+    const viewEngine = {
+        historyStack: ['view-home'],
+
+        changeView(viewId) {
+            document.querySelectorAll('.view-frame').forEach(f => f.classList.remove('active'));
+            const target = document.getElementById(viewId);
+            if (target) {
+                target.classList.add('active');
+                if (this.historyStack[this.historyStack.length - 1] !== viewId) {
+                    this.historyStack.push(viewId);
+                }
+            }
+            this.evaluateNavigationButtons();
+        },
+
+        popView() {
+            if (this.historyStack.length > 1) {
+                this.historyStack.pop();
+                const pastView = this.historyStack[this.historyStack.length - 1];
+                document.querySelectorAll('.view-frame').forEach(f => f.classList.remove('active'));
+                document.getElementById(pastView).classList.add('active');
+            }
+            this.evaluateNavigationButtons();
+        },
+
+        evaluateNavigationButtons() {
+            const currentView = this.historyStack[this.historyStack.length - 1];
+            const backBtn = document.getElementById('globalBackBtn');
+            const homeBtn = document.getElementById('globalHomeBtn');
+
+            if (currentView === 'view-home') {
+                backBtn.classList.add('hidden');
+                homeBtn.classList.add('hidden');
+            } else {
+                backBtn.classList.remove('hidden');
+                homeBtn.classList.remove('hidden');
+            }
+        },
+
+        launchBrowse() {
+            const selectedTypeEl = document.querySelector('.select-card.selected');
+            if (selectedTypeEl) {
+                dataCore.currentPetType = selectedTypeEl.getAttribute('data-type');
+            }
+            dataCore.commitLocationChange();
+            
+            document.getElementById('browse-heading').innerText = `Available ${dataCore.currentPetType.charAt(0).toUpperCase() + dataCore.currentPetType.slice(1)}s`;
+            document.getElementById('browse-subhead').innerText = `Active records for ${dataCore.currentLocation.city} ${dataCore.currentLocation.state}`;
+            
+            browserEngine.renderGallery();
+            this.changeView('view-browse');
+        }
+    };
+
+    /* ================= BROWSER INTERFACE LOGIC ================= */
+    const browserEngine = {
+        renderGallery() {
+            const container = document.getElementById('galleryContainer');
+            container.innerHTML = '';
+
+            const matches = dataCore.petDatabase.filter(pet => {
+                // Case-insensitive, flexible text search check
+                const targetCity = dataCore.currentLocation.city.toLowerCase();
+                const targetState = dataCore.currentLocation.state.toLowerCase();
+                
+                const cityMatch = pet.city.toLowerCase().includes(targetCity) || targetCity === 'anywhere';
+                const stateMatch = !targetState || pet.state.toLowerCase() === targetState;
+                
+                const locMatch = cityMatch && stateMatch;
+                const typeMatch = (pet.type === dataCore.currentPetType);
+                
+                const fSize = document.getElementById('filterSize').value;
+                const fAge = document.getElementById('filterAge').value;
+                const fGender = document.getElementById('filterGender').value;
+                const fColor = document.getElementById('filterColor').value;
+
+                const sizeMatch = (fSize === 'all' || pet.size === fSize);
+                const ageMatch = (fAge === 'all' || pet.age === fAge);
+                const genMatch = (fGender === 'all' || pet.gender === fGender);
+                const colMatch = (fColor === 'all' || pet.color === fColor);
+
+                return locMatch && typeMatch && sizeMatch && ageMatch && genMatch && colMatch;
+            });
+
+            if (matches.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; padding:40px 10px; color:var(--text-muted); text-align:center;">No animal profiles match these filters in this location currently. Try typing "Seattle" or "WA" to test!</div>`;
+                return;
+            }
+
+            matches.forEach(pet => {
+                const card = document.createElement('div');
+                card.className = 'pet-card';
+                card.onclick = () => detailEngine.loadProfile(pet.id);
+                card.innerHTML = `
+                    <div class="card-art" style="background-color: ${pet.backgrounds[0]}20">
+                        ${renderVectorAsset(pet.type, pet.backgrounds[0])}
+                    </div>
+                    <div class="card-info">
+                        <div class="card-name">${pet.name}</div>
+                        <div class="card-meta">${pet.city} • ${pet.gender} • ${pet.age}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        },
+
+        applyFilters() {
+            this.renderGallery();
+        },
+
+        resetFilters() {
+            document.getElementById('filterSize').value = 'all';
+            document.getElementById('filterAge').value = 'all';
+            document.getElementById('filterGender').value = 'all';
+            document.getElementById('filterColor').value = 'all';
+            this.renderGallery();
+        }
+    };
+
+    /* ================= DETAILED PROFILE CONSOLE ================= */
+    const detailEngine = {
+        activePet: null,
+        bgIndex: 0,
+
+        loadProfile(petId) {
+            const pet = dataCore.petDatabase.find(p => p.id === petId);
+            if (!pet) return;
+            this.activePet = pet;
+            this.bgIndex = 0;
+
+            document.getElementById('prof-name').innerText = pet.name;
+            document.getElementById('prof-bio').innerText = pet.bio;
+            document.getElementById('prof-fee').innerText = pet.fee;
+            document.getElementById('prof-loc').innerText = `${pet.city}, ${pet.state}`;
+            document.getElementById('prof-fixed').innerText = pet.fixed;
+            document.getElementById('prof-temp').innerText = pet.temperament;
+            document.getElementById('prof-kids').innerText = pet.kids;
+            document.getElementById('prof-social').innerText = pet.social;
+
+            const badgeBox = document.getElementById('prof-badges');
+            badgeBox.innerHTML = `
+                <span class="badge orange-b">${pet.age}</span>
+                <span class="badge" style="background:#EBF5FF; color:var(--blue);">${pet.gender}</span>
+                <span class="badge">${pet.size} Size</span>
+                <span class="badge">${pet.color}</span>
+            `;
+
+            this.closeAI();
+            this.syncCarouselFrame();
+            viewEngine.changeView('view-profile');
+        },
+
+        syncCarouselFrame() {
+            const container = document.getElementById('profileArtContainer');
+            const targetColor = this.activePet.backgrounds[this.bgIndex];
+            container.parentElement.style.backgroundColor = targetColor;
+            container.innerHTML = `<div class="carousel-art">${renderVectorAsset(this.activePet.type, '#ffffff')}</div>`;
+        },
+
+        rotateCarousel(direction) {
+            const max = this.activePet.backgrounds.length;
+            this.bgIndex = (this.bgIndex + direction + max) % max;
+            this.syncCarouselFrame();
+        },
+
+        openAI() {
+            const shell = document.getElementById('aiShellContainer');
+            shell.style.display = 'block';
+            document.getElementById('aiConsoleLog').innerHTML = `<div><span style="color:var(--orange); font-weight:700;">AI:</span> Hello! Ask me anything about ${this.activePet.name}'s care requirements or compatibility!</div>`;
+            shell.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        },
+
+        closeAI() {
+            document.getElementById('aiShellContainer').style.display = 'none';
+        },
+
+        submitAIQuery(event) {
+            event.preventDefault();
+            const input = document.getElementById('aiInputField');
+            const log = document.getElementById('aiConsoleLog');
+            const queryText = input.value.trim();
+            if(!queryText) return;
+
+            log.innerHTML += `<div><span style="color:var(--blue); font-weight:700;">You:</span> ${queryText}</div>`;
+            input.value = '';
+
+            setTimeout(() => {
+                let aiReply = `That is an excellent question! In ${this.activePet.name}'s profile logs, they respond beautifully to structured routines and positive reinforcement rewards.`;
+                if(queryText.toLowerCase().includes('kid') || queryText.toLowerCase().includes('child')) {
+                    aiReply = `${this.activePet.name}'s record highlights: "${this.activePet.kids}". They thrive best in cooperative surroundings.`;
+                } else if (queryText.toLowerCase().includes('eat') || queryText.toLowerCase().includes('food')) {
+                    aiReply = `${this.activePet.name} processes a standard high-quality kibble setup twice daily. They maintain zero resource-guarding behaviors.`;
+                }
+                log.innerHTML += `<div><span style="color:var(--orange); font-weight:700;">AI:</span> ${aiReply}</div>`;
+                log.scrollTop = log.scrollHeight;
+            }, 500);
+        }
+    };
+
+    /* ================= POPUP OVERLAY MANAGERS ================= */
+    const uiModalEngine = {
+        openModal() {
+            document.getElementById('redirectModal').classList.add('active');
+        },
+        closeModal() {
+            document.getElementById('redirectModal').classList.remove('active');
+        },
+        confirmModal() {
+            this.closeModal();
+            alert(`Redirecting you safely to the shelter gateway server for ${detailEngine.activePet.name}!`);
+        }
+    };
+
+    /* ================= MATCHMAKER MATCH SYSTEM ================= */
+    const quizEngine = {
+        metrics: {},
+
+        submitAnswer(categoryKey, scoreValue, nextViewId) {
+            this.metrics[categoryKey] = scoreValue;
+            viewEngine.changeView(nextViewId);
+        },
+
+        finishQuiz(categoryKey, scoreValue) {
+            this.metrics[categoryKey] = scoreValue;
+            
+            const targetType = document.querySelector('.select-card.selected').getAttribute('data-type');
+            const profilePool = dataCore.petDatabase.filter(p => p.type === targetType);
+            
+            let recommendedPet = profilePool[0] || dataCore.petDatabase[0];
+            
+            for (let pet of profilePool) {
+                if(pet.size === this.metrics['size']) {
+                    recommendedPet = pet;
+                    break;
+                }
+            }
+            detailEngine.loadProfile(recommendedPet.id);
+        }
+    };
+
+    /* ================= VECTOR ILLUSTRATION RENDERING ENGINE ================= */
+    function renderVectorAsset(type, colorAccent) {
+        const primaryFill = (colorAccent === '#ffffff' || colorAccent === '#FFF5E6') ? '#F69500' : '#ffffff';
+        const secondaryFill = (colorAccent === '#ffffff' || colorAccent === '#FFF5E6') ? '#59A7F6' : '#ffffff';
+        
+        if (type === 'dog') {
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%"><ellipse cx="50" cy="55" rx="24" ry="22" fill="${primaryFill}"/><circle cx="26" cy="40" r="11" fill="#e08700"/><circle cx="76" cy="40" r="11" fill="#e08700"/><circle cx="40" cy="50" r="3.5" fill="#3E2700"/><circle cx="60" cy="50" r="3.5" fill="#3E2700"/><ellipse cx="50" cy="56" rx="5" ry="3.5" fill="#3E2700"/><path d="M 45 62 Q 50 66 55 62" stroke="#3E2700" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+        } else if (type === 'cat') {
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%"><ellipse cx="50" cy="58" rx="22" ry="18" fill="${secondaryFill}"/><polygon points="30,42 25,16 48,39" fill="#4792dd"/><polygon points="70,42 75,16 52,39" fill="#4792dd"/><circle cx="38" cy="52" r="3" fill="#3E2700"/><circle cx="62" cy="52" r="3" fill="#3E2700"/><polygon points="50,57 47,54 53,54" fill="#3E2700"/><path d="M 20,55 L 10,53 M 20,59 L 8,60 M 80,55 L 90,53 M 80,59 L 92,60" stroke="#3E2700" stroke-width="1.5"/></svg>`;
+        } else if (type === 'bird') {
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="22" fill="${primaryFill}"/><polygon points="42,48 50,32 58,48" fill="#e08700"/><circle cx="42" cy="43" r="3" fill="#3E2700"/><circle cx="58" cy="43" r="3" fill="#3E2700"/></svg>`;
+        } else {
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="52" r="20" fill="${primaryFill}"/><circle cx="40" cy="42" r="6" fill="#D38206"/><circle cx="60" cy="42" r="6" fill="#D38206"/><circle cx="40" cy="42" r="2.5" fill="#3E2700"/><circle cx="60" cy="42" r="2.5" fill="#3E2700"/><ellipse cx="50" cy="54" rx="4" ry="2.5" fill="#E74C3C"/></svg>`;
+        }
+    }
+
+    /* ================= INITIAL WORKSPACE ATTACHMENTS ================= */
+    document.querySelectorAll('#petTypeSelector .select-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('#petTypeSelector .select-card').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+        });
+    });
+
+    window.onload = () => dataCore.init();
+</script>
+</body>
+</html>
